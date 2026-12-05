@@ -129,3 +129,39 @@ pub fn export_case_report(
         ))),
     }
 }
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+
+    #[test]
+    fn test_case_lifecycle_and_html_escaping() {
+        let dir = std::env::temp_dir().join(format!("aether_case_test_{}", Uuid::new_v4()));
+        let mut c = InvestigationCase::create(&dir, "finding-<script>").unwrap();
+        assert_eq!(c.status, CaseStatus::Open);
+
+        let html_path = export_case_report(&c, "html", &dir.join("reports")).unwrap();
+        let html = std::fs::read_to_string(&html_path).unwrap();
+        assert!(html.contains("finding-&lt;script&gt;"));
+        assert!(!html.contains("<script>"));
+
+        c.close(&dir, "verified").unwrap();
+        let reloaded = InvestigationCase::load(&dir, &c.id).unwrap();
+        assert_eq!(reloaded.status, CaseStatus::Closed);
+
+        let _ = std::fs::remove_dir_all(&dir);
+    }
+
+    #[test]
+    fn test_corrupted_case_file_errors() {
+        let dir = std::env::temp_dir().join(format!("aether_corrupt_case_{}", Uuid::new_v4()));
+        let cases_dir = dir.join("cases");
+        std::fs::create_dir_all(&cases_dir).unwrap();
+        std::fs::write(cases_dir.join("bad.json"), "{not valid json").unwrap();
+
+        let err = InvestigationCase::list(&dir).unwrap_err();
+        assert!(matches!(err, AetherError::Json(_)));
+
+        let _ = std::fs::remove_dir_all(&dir);
+    }
+}
