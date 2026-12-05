@@ -1,21 +1,18 @@
-# AetherLattice
+# AetherLattice (`lattice`)
 
 Context-Aware Network State & Logic Enumeration Framework (CLI-first, Rust).
 
-## Phase 1 Status (Foundation & Scope Model)
-Implemented in Phase 1:
-- `Cargo.toml` with core dependencies (`clap`, `clap_complete`, `tokio`, `serde`, `serde_json`, `serde_yaml`, `thiserror`, `tracing`, `tracing-subscriber`, `chrono`, `uuid`).
-- `src/error.rs`: Stable exit codes (`0`–`8`) and domain error types (`AetherError`).
-- `src/scope.rs`: Authorization scope file model (`ScopeFile`), CIDR/IP/hostname/`local://` target matching, expiry validation, and unit tests.
-- `src/system.rs`: `system doctor`, `system info`, and `system completion`.
-- `src/cli.rs` & `src/main.rs`: CLI grammar with global flags (`--config`, `--data-dir`, `--log-level`, `-v/--verbose`, `-q/--quiet`, `--json`, `--no-color`) and `system` / `scope` subcommands.
+## Feature Status
+- **Implemented**: `system` (`doctor`, `info`, `completion`), `scope` (`init`, `validate`, `show`, `add-target`, `list`, `explain`), `graph` (`stats`, `devices`, `services`, `relationships`, `query`, `path`, `neighborhood`, `export` JSON/CSV/GEXF, `validate`, `migrate`), `snapshot` (`create`, `list`, `show`, `diff`, `prune`, `restore-model`), `evidence` (`list`, `show`, `verify` SHA-256, `redact`), `intelligence` (`analyze`), `investigate` (`list`, `show`, `run`, `close`), `pdef` (`init`, `validate`, `lint`).
+- **Partial**: `discover` (`import` JSON/CSV works; `inventory` validates scope without live scanning), `observe` (`replay` supports JSON event arrays; binary PCAP/PCAPNG is not implemented), `twin` (`build`, `inspect`, `simulate`, `scenario-validate` model node/edge/trust changes), `report` (`build` supports JSON and HTML; PDF/CSV are not implemented).
+- **Simulated**: `protocol` (`test` and `fingerprint` operate on `local://` definition-based fixtures; live network protocol testing is not enabled).
 
 ## Build & Test
 ```bash
-cargo build
-cargo test
-cargo clippy --all-targets
-cargo fmt --check
+cargo fmt --all -- --check
+cargo clippy --all-targets --all-features -- -D warnings
+cargo test --all-targets --all-features
+cargo build --release
 ```
 
 ## Example Usage
