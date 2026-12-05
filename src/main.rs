@@ -1,18 +1,10 @@
 mod cli;
-mod discover;
-mod error;
-mod evidence;
-mod graph;
-mod intelligence;
-mod investigate;
-mod observe;
-mod pdef;
-mod protocol;
-mod scope;
-mod snapshot;
-mod storage;
 mod system;
-mod twin;
+
+use aetherlattice::{
+    discover, error, evidence, graph, intelligence, investigate, observe, pdef, protocol, scope,
+    snapshot, storage, twin,
+};
 
 use clap::Parser;
 use tracing_subscriber::EnvFilter;

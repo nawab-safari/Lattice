@@ -89,7 +89,10 @@ pub fn run_info(json_flag: bool) -> Result<(), AetherError> {
     });
 
     if json_flag {
-        println!("{}", serde_json::to_string_pretty(&info)?);
+        println!(
+            "{}",
+            serde_json::to_string_pretty(&info).map_err(|e| crate::error::AetherError::Json(e))?
+        );
     } else {
         println!("{} v{}", env!("CARGO_PKG_NAME"), env!("CARGO_PKG_VERSION"));
         println!("Platform: {}/{}", std::env::consts::OS, std::env::consts::ARCH);
