@@ -491,5 +491,15 @@ mod tests {
             vec!["dev-1", "dev-2", "svc-1"]
         );
         assert_eq!(g.neighborhood("dev-1", 1), vec!["dev-1", "dev-2"]);
+
+        let q = g.query_nodes("devices where trust_level >= 1").unwrap();
+        assert_eq!(q.len(), 2);
+        assert!(g.query_nodes("invalid query").is_err());
+
+        let gexf_path = std::env::temp_dir().join("aether_test_graph.gexf");
+        g.export_gexf(&gexf_path).unwrap();
+        let gexf = std::fs::read_to_string(&gexf_path).unwrap();
+        assert!(gexf.contains("<gexf"));
+        let _ = std::fs::remove_file(&gexf_path);
     }
 }

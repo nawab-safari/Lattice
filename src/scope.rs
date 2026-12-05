@@ -194,4 +194,24 @@ mod tests {
         let err = scope.validate().unwrap_err();
         assert!(matches!(err, AetherError::AuthorizationDenied(_)));
     }
+
+    #[test]
+    fn test_malformed_scope_yaml_fails_closed() {
+        let path = std::env::temp_dir().join("aether_malformed_scope.yaml");
+        std::fs::write(&path, "owner: [unclosed").unwrap();
+        let err = ScopeFile::load(&path).unwrap_err();
+        assert!(matches!(err, AetherError::Yaml(_)));
+        let _ = std::fs::remove_file(&path);
+    }
+
+    #[test]
+    fn test_empty_owner_or_targets_rejected() {
+        let mut scope = ScopeFile::default_template();
+        scope.owner = "   ".to_string();
+        assert!(matches!(scope.validate().unwrap_err(), AetherError::Validation(_)));
+
+        let mut scope2 = ScopeFile::default_template();
+        scope2.permitted_targets.clear();
+        assert!(matches!(scope2.validate().unwrap_err(), AetherError::Validation(_)));
+    }
 }
